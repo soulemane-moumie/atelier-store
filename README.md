@@ -1,21 +1,37 @@
 # Atelier Store
 
-Next.js (App Router) + TypeScript + Tailwind CSS, with Better Auth, Drizzle ORM and Neon Postgres.
+Next.js (App Router) + TypeScript + Tailwind CSS, with Better Auth, Drizzle ORM and PostgreSQL.
 
 ## Setup
 
+Requires a running PostgreSQL server (developed against PostgreSQL 18).
+
 ```bash
 npm install
-cp .env.example .env.local   # fill in DATABASE_URL and BETTER_AUTH_SECRET
+cp .env.example .env.local   # set DATABASE_URL and BETTER_AUTH_SECRET
+npm run db:create            # create the database in DATABASE_URL if missing
+npm run db:migrate           # apply migrations from ./drizzle
+npm run db:seed              # load the sample catalog (development only)
 npm run dev
 ```
+
+`npm run build` prerenders pages from the database, so PostgreSQL must be running.
 
 ## Structure
 
 | Path | Purpose |
 | --- | --- |
-| `src/db/index.ts` | Drizzle client over the Neon serverless HTTP driver |
-| `src/db/schema.ts` | Drizzle schema entry point (empty) |
+| `src/app/page.tsx` | Homepage |
+| `src/app/products/[slug]/page.tsx` | Product detail page |
+| `src/app/design-system/page.tsx` | Design-system reference page |
+| `src/components/` | Header, footer, mobile menu, product card, purchase panel, newsletter form |
+| `src/lib/catalog.ts` | Storefront types, helpers and editorial content (no database imports) |
+| `src/lib/image-loader.ts` | `next/image` loader that resizes via Unsplash's CDN |
+| `src/db/index.ts` | Drizzle client over node-postgres (`pg` pool) |
+| `src/db/schema.ts` | Catalog schema: `categories`, `products`, `product_stock` |
+| `src/db/queries/catalog.ts` | Cached catalog reads used by pages |
+| `src/db/seed/data.ts`, `scripts/seed.ts` | Sample catalog and idempotent seed script |
+| `scripts/create-db.ts` | Creates the database named in `DATABASE_URL` |
 | `src/lib/auth.ts` | Better Auth server instance (Drizzle adapter, `pg`) |
 | `src/lib/auth-client.ts` | Better Auth React client |
 | `src/app/api/auth/[...all]/route.ts` | Better Auth route handler |
@@ -23,9 +39,13 @@ npm run dev
 
 ## Database scripts
 
-`npm run db:generate` · `db:migrate` · `db:push` · `db:studio`
+`npm run db:create` · `db:generate` · `db:migrate` · `db:seed` · `db:studio`
+
+Schema changes: edit `src/db/schema.ts`, run `npm run db:generate`, review the generated SQL, then `npm run db:migrate`. Avoid `db:push`.
+
+`db:seed` resets the sample products to their seed values; do not run it against a database with real edits.
 
 ## Next steps
 
-- Generate Better Auth tables: `npx @better-auth/cli generate --output src/db/schema.ts`, then `npm run db:generate && npm run db:migrate`.
+- Generate Better Auth tables into a separate file: `npx @better-auth/cli generate --output src/db/auth-schema.ts`, re-export it from `src/db/schema.ts`, then `npm run db:generate && npm run db:migrate`. Do not generate into `src/db/schema.ts`; it would overwrite the catalog tables.
 - Enable auth methods (e.g. `emailAndPassword`) in `src/lib/auth.ts`.

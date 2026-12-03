@@ -18,20 +18,33 @@ This project runs Next.js 16.5 / React 19.3, which differ from older training da
 npm run dev          # next dev (Turbopack)
 npm run build        # next build
 npm run lint         # eslint (flat config: next core-web-vitals + typescript)
+npm run db:create    # create the database in DATABASE_URL if missing
 npm run db:generate  # drizzle-kit generate → SQL migrations in ./drizzle
 npm run db:migrate   # apply migrations
-npm run db:push      # push schema directly (no migration files)
+npm run db:push      # push schema directly — don't use; see Database conventions
 npm run db:studio    # Drizzle Studio
+npm run db:seed      # load the sample catalog (idempotent; run after db:migrate)
 ```
 
-No test runner is configured. Environment: copy `.env.example` to `.env.local` and set `DATABASE_URL` (Neon) and `BETTER_AUTH_SECRET`. `drizzle.config.ts` loads `.env.local` then `.env` via dotenv.
+No test runner is configured. Environment: copy `.env.example` to `.env.local` and set `DATABASE_URL` (local PostgreSQL, e.g. `postgresql://postgres:PASSWORD@localhost:5432/atelier_store`) and `BETTER_AUTH_SECRET`. `drizzle.config.ts` loads `.env.local` then `.env` via dotenv.
 
 ## Architecture
 
 App Router app under `src/`, path alias `@/*` → `src/*`.
 
-- **Database**: `src/db/index.ts` exports `db`, a Drizzle client over the Neon serverless **HTTP** driver (`drizzle-orm/neon-http`), built with the full `schema` module. It throws at import if `DATABASE_URL` is missing. `src/db/schema.ts` is the single schema entry point for both the runtime client and drizzle-kit — it is currently empty.
+- **Database**: `src/db/index.ts` exports `db` (Drizzle over node-postgres) built with the full `schema` module; it throws at import if `DATABASE_URL` is missing. See **Database conventions** below.
 - **Auth**: `src/lib/auth.ts` is the Better Auth server instance using the Drizzle adapter (`provider: "pg"`) with the same schema; the `nextCookies()` plugin must stay last in `plugins`. No auth methods are enabled yet. `src/app/api/auth/[...all]/route.ts` mounts it via `toNextJsHandler`. `src/lib/auth-client.ts` is the React client (`NEXT_PUBLIC_BETTER_AUTH_URL`).
 - Server-only modules (`src/db`, `src/lib/auth.ts`) import `"server-only"` — never import them from client components; use `authClient` there.
 
-To set up auth tables: `npx @better-auth/cli generate --output src/db/schema.ts`, then `npm run db:generate && npm run db:migrate`.
+## Database conventions
+
+- **Local PostgreSQL, `pg` driver.** The database is a local PostgreSQL 18 (Windows service `postgresql-x64-18`, port 5432, database `atelier_store`), reached through `drizzle-orm/node-postgres` and a single `pg` `Pool` kept on `globalThis`. There is no Neon: don't reintroduce `@neondatabase/serverless` or `neon-http`. `DATABASE_URL` lives in `.env.local` and connects as the `postgres` superuser — never print it or its password.
+- **Scope.** The schema covers only `categories` 1──< `products` 1──< `product_stock`. Carts, orders, payments, reviews, wishlists and product variants are deliberately out of scope until the user asks for them.
+- **Stock is one row per product + size** (`product_stock`: `size`, `quantity`, `position` for display order, unique per product). These rows are not variants — no SKU, price or colour of their own; one-size items have a single `One size` row. The product-level state (In stock / Low / Sold out) is never stored; it is derived from the rows by `stockState()` in `src/lib/catalog.ts`.
+- **Money is integer cents** (`*_cents` columns, `Product.price` in cents); `formatPrice()` takes cents. Product images are a jsonb `{src, alt}[]` whose first entry is the primary image.
+- **Rules live in the database.** Checks (non-negative price and stock, sale price above price, at least one image), unique keys and FKs (`products → categories` restrict, `product_stock → products` cascade) are enforced by PostgreSQL; add new invariants as constraints too, not only in app code.
+- **Migrations only.** Change `src/db/schema.ts` → `npm run db:generate` → read the generated SQL → `npm run db:migrate`; keep `./drizzle` under version control. Don't use `db:push`. Fresh setup: `db:create`, `db:migrate`, `db:seed`.
+- **Reads go through `src/db/queries/`.** Pages never query `db` directly. Each query function is `server-only` and starts with `"use cache"` + `cacheLife("minutes")` + `cacheTag("catalog")` (plus `product:<slug>` where useful) so pages stay prerendered; call `revalidateTag("catalog")` after any write. Rows are mapped to the `Product` type in `src/lib/catalog.ts`, which must stay free of DB imports because client components import it.
+- **Build needs the database.** `next build` prerenders pages from it, so PostgreSQL must be running and `DATABASE_URL` set.
+- **Scripts outside Next build their own `pg` client** (`scripts/seed.ts`, `scripts/create-db.ts`, run with tsx) — never import `src/db/index.ts`, which imports `server-only`. The seed must stay idempotent: upsert by `slug`, replace each product's stock rows in one transaction.
+- **Better Auth tables** go in a separate file: `npx @better-auth/cli generate --output src/db/auth-schema.ts`, add `export * from "./auth-schema";` to `src/db/schema.ts`, then generate and migrate. Never generate into `src/db/schema.ts` — it would overwrite the catalog tables.
