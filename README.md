@@ -1,6 +1,31 @@
 # Atelier Store
 
-Next.js (App Router) + TypeScript + Tailwind CSS, with Better Auth, Drizzle ORM and PostgreSQL.
+A luxury fashion storefront built with Next.js 16, React 19, Tailwind CSS v4, Drizzle ORM and PostgreSQL. Image-led, editorial layout with a monochrome, square-cornered design system.
+
+![Atelier homepage: full-bleed campaign hero with the "Quiet craft, made to last." headline](docs/screenshots/home.jpg)
+
+## About
+
+**Atelier is a fictional brand.** Products, prices, stock levels, store locations and service promises (shipping, returns, repairs, "Made in Italy") are sample content for demonstration only. Photography is hot-linked from [Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license); shots showing third-party brand marks were excluded or cropped.
+
+What works today:
+
+- **Homepage**: campaign hero, collection tiles, a New arrivals grid read from the database, editorial features, client services and a newsletter sign-up.
+- **Product pages** (`/products/[slug]`): swipeable gallery on mobile, sticky product panel on desktop, sale pricing, per-size stock with sold-out sizes, "only N left" hints, low-stock and sold-out states with a notify-me form, and related products.
+- **Catalog in PostgreSQL**: categories, products and per-size stock, with integrity rules enforced by the database. Pages are prerendered from cached queries (Cache Components) and refresh within about a minute of a database change.
+- **Responsive** from 390 px phones to wide desktops, with an accessible mobile menu.
+
+Not built yet: collection, search, account and bag pages (their links show the 404 page). Add to bag, wishlist, newsletter and notify-me only confirm on the page; nothing is stored.
+
+| New arrivals | Product page (mobile) |
+| --- | --- |
+| ![New arrivals grid with badges, sale price and a sold-out item](docs/screenshots/new-arrivals.jpg) | ![Product page on a phone: gallery, sale price, low stock and size picker](docs/screenshots/product-mobile.jpg) |
+
+![Product page on desktop: large image with the product panel, size picker and stock state](docs/screenshots/product.jpg)
+
+## Tech stack
+
+Next.js 16.5 (App Router, Cache Components) · React 19.3 · TypeScript · Tailwind CSS v4 · Drizzle ORM with node-postgres · PostgreSQL 18 · Better Auth (installed, not enabled yet)
 
 ## Setup
 
@@ -49,3 +74,7 @@ Schema changes: edit `src/db/schema.ts`, run `npm run db:generate`, review the g
 
 - Generate Better Auth tables into a separate file: `npx @better-auth/cli generate --output src/db/auth-schema.ts`, re-export it from `src/db/schema.ts`, then `npm run db:generate && npm run db:migrate`. Do not generate into `src/db/schema.ts`; it would overwrite the catalog tables.
 - Enable auth methods (e.g. `emailAndPassword`) in `src/lib/auth.ts`.
+
+## License
+
+Code is released under the [MIT License](LICENSE). Product photography belongs to its Unsplash contributors and is not covered by this license.
