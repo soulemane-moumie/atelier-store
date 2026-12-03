@@ -173,8 +173,9 @@ export const seedProducts: SeedProduct[] = [
     color: "Cobalt floral",
     sku: "AT-SH-4410",
     image: {
-      src: unsplash("1543163521-1bf539c55dd2"),
-      alt: "Pair of floral jacquard stiletto pumps against a pale blue wall",
+      // Cropped to the standing shoe: the floating shoe's insole shows a brand mark.
+      src: closeUp("1543163521-1bf539c55dd2", 0.4, 0.72, 1.5),
+      alt: "Floral jacquard stiletto pump on a white plinth against a pale blue wall",
     },
     details: [
       { src: closeUp("1543163521-1bf539c55dd2", 0.42, 0.72, 2.4), alt: "Close-up of the stiletto heel" },
