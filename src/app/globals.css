@@ -520,3 +520,119 @@
     border-color: var(--color-critical);
   }
 }
+
+/* Select: same box as `field`, native arrow replaced by a thin chevron.
+   Use on <select className="field field-select">. */
+@utility field-select {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 0.75rem;
+  cursor: pointer;
+}
+
+/* Multi-line text: <textarea className="field field-textarea">. */
+@utility field-textarea {
+  min-height: 8rem;
+  padding-block: 0.75rem;
+  line-height: var(--text-body--line-height);
+  resize: vertical;
+}
+
+/* Checkbox / radio: native control tinted ink, sized for touch. */
+@utility check {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  accent-color: var(--color-ink);
+  cursor: pointer;
+}
+
+/* =============================================================================
+   Data display (admin)
+   ========================================================================== */
+
+/* Data table: hairline rows, small uppercase header, comfortable rows.
+   Right-align numbers with `text-right tabular-nums` on th/td. Wrap in
+   `overflow-x-auto` so wide tables scroll on small screens. */
+@utility table-data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+
+  & th {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-line-strong);
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Left by default; a th with text-right / text-center keeps its own. */
+  & th:not(.text-right, .text-center) {
+    text-align: left;
+  }
+
+  & td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--color-line);
+    vertical-align: middle;
+  }
+
+  & th:first-child,
+  & td:first-child {
+    padding-left: 0;
+  }
+
+  & th:last-child,
+  & td:last-child {
+    padding-right: 0;
+  }
+
+  & tbody tr:hover {
+    background-color: var(--color-surface);
+  }
+}
+
+/* Status label: square, small uppercase, outlined in its text colour.
+   Compose with a colour: `badge text-success`, `badge text-critical`,
+   `badge text-muted`. */
+@utility badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid currentColor;
+  font-size: var(--text-caption);
+  line-height: 1;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Inline message for form results and page notices. Pair with
+   role="status" (or role="alert" for errors that need interrupting). */
+@utility alert {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-line);
+  border-left-width: 2px;
+  background-color: var(--color-paper);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+}
+
+@utility alert-success {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+@utility alert-critical {
+  border-color: var(--color-critical);
+  color: var(--color-critical);
+}

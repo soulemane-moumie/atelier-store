@@ -1,5 +1,6 @@
-// Design-system reference page: tokens, type, buttons, links and fields.
-// Header and footer come from the root layout.
+// Design-system reference page: tokens, type, buttons, links, form controls,
+// data tables, badges and alerts.
+// Header and footer come from the (store) layout.
 
 const products = [
   { name: "Structured Leather Tote", price: "$2,450", tone: "bg-surface" },
@@ -24,6 +25,11 @@ const colors = [
   { name: "success", className: "bg-success" },
 ];
 
+const tableRows = [
+  { name: "Lambskin Biker Jacket", category: "Outerwear", price: "$3,400", stock: 6, status: "In stock", tone: "text-success" },
+  { name: "Floral Jacquard Pump", category: "Shoes", price: "$890", stock: 2, status: "Low stock", tone: "text-ink" },
+  { name: "Crescent Pendant Necklace", category: "Jewellery", price: "$1,150", stock: 0, status: "Sold out", tone: "text-critical" },
+];
 
 export const metadata = { title: "Design system" };
 
@@ -169,6 +175,78 @@ export default function DesignSystem() {
                 <input className="field" aria-invalid="true" defaultValue="0000" />
                 <span className="text-caption text-critical">Enter a valid postcode.</span>
               </label>
+            </div>
+          </div>
+
+          <div className="stack gap-4 hairline-t pt-block">
+            <p className="eyebrow text-muted">Select, textarea and checkbox</p>
+            <div className="grid max-w-reading gap-4">
+              <label className="stack gap-2">
+                <span className="eyebrow">Category</span>
+                <select className="field field-select" defaultValue="outerwear">
+                  <option value="knitwear">Knitwear</option>
+                  <option value="outerwear">Outerwear</option>
+                  <option value="shoes">Shoes</option>
+                </select>
+              </label>
+              <label className="stack gap-2">
+                <span className="eyebrow">Description</span>
+                <textarea
+                  className="field field-textarea"
+                  defaultValue="Cut from supple lambskin with an asymmetric zip."
+                />
+              </label>
+              <label className="flex items-center gap-3 text-body-sm">
+                <input type="checkbox" className="check" defaultChecked />
+                Show on the homepage
+              </label>
+            </div>
+          </div>
+
+          <div className="stack gap-4 hairline-t pt-block">
+            <p className="eyebrow text-muted">Data table</p>
+            <div className="overflow-x-auto">
+              <table className="table-data">
+                <thead>
+                  <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col">Category</th>
+                    <th scope="col" className="text-right">Price</th>
+                    <th scope="col" className="text-right">Stock</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tableRows.map((row) => (
+                    <tr key={row.name}>
+                      <td>{row.name}</td>
+                      <td className="text-muted">{row.category}</td>
+                      <td className="text-right tabular-nums">{row.price}</td>
+                      <td className="text-right tabular-nums">{row.stock}</td>
+                      <td>
+                        <span className={`badge ${row.tone}`}>{row.status}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="stack gap-4 hairline-t pt-block">
+            <p className="eyebrow text-muted">Badges and alerts</p>
+            <div className="cluster">
+              <span className="badge text-success">In stock</span>
+              <span className="badge text-ink">Low stock</span>
+              <span className="badge text-critical">Sold out</span>
+              <span className="badge text-muted">Draft</span>
+            </div>
+            <div className="grid max-w-reading gap-3">
+              <p role="status" className="alert alert-success">Product saved.</p>
+              <p role="alert" className="alert alert-critical">
+                That SKU is already used by another product.
+              </p>
+              <p className="alert">Prices are in US dollars.</p>
             </div>
           </div>
         </section>
