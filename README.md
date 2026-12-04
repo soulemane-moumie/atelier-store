@@ -11,11 +11,13 @@ A luxury fashion storefront built with Next.js 16, React 19, Tailwind CSS v4, Dr
 What works today:
 
 - **Homepage**: campaign hero, collection tiles, a New arrivals grid read from the database, editorial features, client services and a newsletter sign-up.
+- **Collection pages** (`/collections/[category]`, `/new-in`): one page per category plus all products newest first, with category links and counts.
 - **Product pages** (`/products/[slug]`): swipeable gallery on mobile, sticky product panel on desktop, sale pricing, per-size stock with sold-out sizes, "only N left" hints, low-stock and sold-out states with a notify-me form, and related products.
 - **Catalog in PostgreSQL**: categories, products and per-size stock, with integrity rules enforced by the database. Pages are prerendered from cached queries (Cache Components) and refresh within about a minute of a database change.
+- **Real 404 status** for unknown product and collection addresses, checked in Proxy before the page renders.
 - **Responsive** from 390 px phones to wide desktops, with an accessible mobile menu.
 
-Not built yet: collection, search, account and bag pages (their links show the 404 page). Add to bag, wishlist, newsletter and notify-me only confirm on the page; nothing is stored.
+Not built yet: search, account and bag pages (their links show the 404 page). Add to bag, wishlist, newsletter and notify-me only confirm on the page; nothing is stored.
 
 | New arrivals | Product page (mobile) |
 | --- | --- |
@@ -47,7 +49,9 @@ npm run dev
 | Path | Purpose |
 | --- | --- |
 | `src/app/page.tsx` | Homepage |
+| `src/app/collections/[slug]/page.tsx`, `src/app/new-in/page.tsx` | Category pages and New In |
 | `src/app/products/[slug]/page.tsx` | Product detail page |
+| `src/proxy.ts` | Returns HTTP 404 for unknown product and collection slugs |
 | `src/app/design-system/page.tsx` | Design-system reference page |
 | `src/components/` | Header, footer, mobile menu, product card, purchase panel, newsletter form |
 | `src/lib/catalog.ts` | Storefront types, helpers and editorial content (no database imports) |
@@ -67,6 +71,8 @@ npm run dev
 `npm run db:create` · `db:generate` · `db:migrate` · `db:seed` · `db:studio`
 
 Schema changes: edit `src/db/schema.ts`, run `npm run db:generate`, review the generated SQL, then `npm run db:migrate`. Avoid `db:push`.
+
+The app should connect as a role that owns the database but is not a superuser (this project uses `atelier_app`). Creating the database and roles needs a superuser such as `postgres`.
 
 `db:seed` resets the sample products to their seed values; do not run it against a database with real edits.
 
