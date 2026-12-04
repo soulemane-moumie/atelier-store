@@ -71,6 +71,14 @@ export async function getProductBySlug(slug: string): Promise<Product | undefine
   return row ? toProduct(row) : undefined;
 }
 
+async function categoryIdBySlug(slug: string): Promise<number | undefined> {
+  const [row] = await db
+    .select({ id: categories.id })
+    .from(categories)
+    .where(eq(categories.slug, slug));
+  return row?.id;
+}
+
 /** Other products, same category first, then newest. */
 export async function getRelatedProducts(
   slug: string,
@@ -81,7 +89,10 @@ export async function getRelatedProducts(
   cacheLife("minutes");
   cacheTag("catalog");
 
-  const sameCategory = sql`${products.categoryId} = (select ${categories.id} from ${categories} where ${categories.slug} = ${categorySlug})`;
+  // Relational queries rewrite every column in a raw `sql` filter to the
+  // products table, so a subquery on categories cannot be inlined here.
+  const categoryId = (await categoryIdBySlug(categorySlug)) ?? -1;
+  const sameCategory = sql`${products.categoryId} = ${categoryId}`;
   const rows = await db.query.products.findMany({
     where: ne(products.slug, slug),
     with: withCategoryAndStock(),
