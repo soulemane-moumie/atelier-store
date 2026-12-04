@@ -11,7 +11,8 @@ A luxury fashion storefront built with Next.js 16, React 19, Tailwind CSS v4, Dr
 What works today:
 
 - **Homepage**: campaign hero, collection tiles, a New arrivals grid read from the database, editorial features, client services and a newsletter sign-up.
-- **Collection pages** (`/collections/[category]`, `/new-in`): one page per category plus all products newest first, with category links and counts.
+- **Collection pages** (`/collections/[category]`): one page per category, newest first, with category links and counts.
+- **New arrivals** (`/new-in`): the latest 24 pieces, grouped into This week, Last week, then by month of arrival.
 - **Product pages** (`/products/[slug]`): swipeable gallery on mobile, sticky product panel on desktop, sale pricing, per-size stock with sold-out sizes, "only N left" hints, low-stock and sold-out states with a notify-me form, and related products.
 - **Catalog in PostgreSQL**: categories, products and per-size stock, with integrity rules enforced by the database. Pages are prerendered from cached queries (Cache Components) and refresh within about a minute of a database change.
 - **Real 404 status** for unknown product and collection addresses, checked in Proxy before the page renders.
@@ -49,7 +50,7 @@ npm run dev
 | Path | Purpose |
 | --- | --- |
 | `src/app/page.tsx` | Homepage |
-| `src/app/collections/[slug]/page.tsx`, `src/app/new-in/page.tsx` | Category pages and New In |
+| `src/app/collections/[slug]/page.tsx`, `src/app/new-in/page.tsx` | Category pages and New arrivals |
 | `src/app/products/[slug]/page.tsx` | Product detail page |
 | `src/proxy.ts` | Returns HTTP 404 for unknown product and collection slugs |
 | `src/app/design-system/page.tsx` | Design-system reference page |
