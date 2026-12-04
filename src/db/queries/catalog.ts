@@ -198,16 +198,3 @@ export async function getArrivalGroups(): Promise<ArrivalGroup[]> {
   }
   return groups;
 }
-
-/** Every product, newest first (the New In page). */
-export async function getAllProducts(): Promise<Product[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("catalog");
-
-  const rows = await db.query.products.findMany({
-    with: withCategoryAndStock(),
-    orderBy: [desc(products.createdAt), asc(products.id)],
-  });
-  return rows.map(toProduct);
-}

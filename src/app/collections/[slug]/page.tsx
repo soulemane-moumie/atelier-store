@@ -34,7 +34,7 @@ export default async function CollectionPage({ params }: PageProps<"/collections
     <ProductListing
       kicker="Collection"
       title={category.name}
-      products={products}
+      sections={[{ products }]}
       categories={categories}
       current={slug}
     />

@@ -1,29 +1,34 @@
 import Link from "next/link";
-import type { CategorySummary } from "@/db/queries/catalog";
+import { NEW_ARRIVALS_LIMIT, type CategorySummary } from "@/db/queries/catalog";
 import { categoryHref, type Product } from "@/lib/catalog";
 import { ProductCard } from "./product-card";
 
+/** A run of products, optionally under its own heading. */
+export type ListingSection = { title?: string; products: Product[] };
+
 /**
- * Listing layout shared by category pages and New In: heading, category
- * chips (the current one marked with aria-current) and the product grid.
+ * Listing layout shared by category pages and New Arrivals: heading, category
+ * chips (the current one marked with aria-current) and one product grid per
+ * section.
  */
 export function ProductListing({
   kicker,
   title,
-  products,
+  sections,
   categories,
   current,
 }: {
   kicker: string;
   title: string;
-  products: Product[];
+  sections: ListingSection[];
   categories: CategorySummary[];
   /** Slug of the current category, or "new-in". */
   current: string;
 }) {
+  const count = sections.reduce((sum, s) => sum + s.products.length, 0);
   const total = categories.reduce((sum, c) => sum + c.productCount, 0);
   const chips = [
-    { key: "new-in", label: "New In", href: "/new-in", count: total },
+    { key: "new-in", label: "New In", href: "/new-in", count: Math.min(total, NEW_ARRIVALS_LIMIT) },
     ...categories.map((c) => ({
       key: c.slug,
       label: c.name,
@@ -56,7 +61,7 @@ export function ProductListing({
           </h1>
         </div>
         <p className="text-body-sm text-muted">
-          {products.length} {products.length === 1 ? "piece" : "pieces"}
+          <Pieces count={count} />
         </p>
       </header>
 
@@ -77,14 +82,28 @@ export function ProductListing({
         </ul>
       </nav>
 
-      {products.length > 0 ? (
-        <ul className="product-grid mt-block">
-          {products.map((product) => (
-            <li key={product.slug}>
-              <ProductCard product={product} />
-            </li>
-          ))}
-        </ul>
+      {count > 0 ? (
+        sections.map((section, i) =>
+          section.title ? (
+            <section
+              key={section.title}
+              aria-labelledby={`listing-section-${i}`}
+              className={i > 0 ? "mt-section" : "mt-block"}
+            >
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 id={`listing-section-${i}`} className="heading-ui">
+                  {section.title}
+                </h2>
+                <p className="text-caption uppercase text-muted">
+                  <Pieces count={section.products.length} />
+                </p>
+              </div>
+              <ProductGrid products={section.products} className="mt-6" />
+            </section>
+          ) : (
+            <ProductGrid key={i} products={section.products} className="mt-block" />
+          ),
+        )
       ) : (
         <div className="mt-section flex flex-col items-center text-center">
           <p className="heading-ui">Nothing here yet</p>
@@ -101,5 +120,25 @@ export function ProductListing({
         </div>
       )}
     </section>
+  );
+}
+
+function ProductGrid({ products, className }: { products: Product[]; className: string }) {
+  return (
+    <ul className={`product-grid ${className}`}>
+      {products.map((product) => (
+        <li key={product.slug}>
+          <ProductCard product={product} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Pieces({ count }: { count: number }) {
+  return (
+    <>
+      {count} {count === 1 ? "piece" : "pieces"}
+    </>
   );
 }
