@@ -51,13 +51,18 @@ npm run dev
 
 | Path | Purpose |
 | --- | --- |
-| `src/app/page.tsx` | Homepage |
-| `src/app/collections/[slug]/page.tsx`, `src/app/new-in/page.tsx` | Category pages and New arrivals |
-| `src/app/products/[slug]/page.tsx` | Product detail page |
+| `src/app/layout.tsx` | Root layout: fonts, skip link; each area adds its own chrome |
+| `src/app/(store)/layout.tsx` | Shop header and footer around every store page (the group doesn't change URLs) |
+| `src/app/(store)/page.tsx` | Homepage |
+| `src/app/(store)/collections/[slug]/page.tsx`, `src/app/(store)/new-in/page.tsx` | Category pages and New arrivals |
+| `src/app/(store)/products/[slug]/page.tsx` | Product detail page |
+| `src/app/(store)/sign-in/` | Admin sign-in |
+| `src/app/admin/` | Admin area: its own layout (sidebar, top bar) and the dashboard |
+| `src/app/not-found.tsx` | App-wide 404 page with the shop header and footer |
 | `src/proxy.ts` | Returns HTTP 404 for unknown product and collection slugs; redirects signed-out visitors away from `/admin` |
 | `src/lib/auth-options.ts`, `src/lib/auth.ts`, `src/lib/dal.ts` | Better Auth setup and the `requireAdmin()` check |
-| `src/app/design-system/page.tsx` | Design-system reference page |
-| `src/components/` | Header, footer, mobile menu, product card, purchase panel, newsletter form |
+| `src/app/(store)/design-system/page.tsx` | Design-system reference page, including admin form controls, tables, badges and alerts |
+| `src/components/` | Header, footer, mobile menu, product card, purchase panel, newsletter form; `admin/` holds the admin menu and sign-out button |
 | `src/lib/catalog.ts` | Storefront types, helpers and editorial content (no database imports) |
 | `src/lib/image-loader.ts` | `next/image` loader that resizes via Unsplash's CDN |
 | `src/db/index.ts` | Drizzle client over node-postgres (`pg` pool) |
