@@ -72,6 +72,7 @@
   --spacing-block: clamp(1.5rem, 1rem + 2vw, 3rem);         /* within a section 24→48 */
   --spacing-header: 3.5rem;                                 /* header bar height (mobile) */
   --spacing-header-lg: 4.5rem;                              /* header bar height (desktop) */
+  --spacing-header-nav: 2.75rem;                            /* desktop category row under the bar */
   --spacing-control: 3rem;                                  /* buttons & inputs height 48px */
   --spacing-control-sm: 2.5rem;                             /* compact controls 40px */
 

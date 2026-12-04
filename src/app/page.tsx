@@ -35,7 +35,7 @@ function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative grid h-[calc(100svh-var(--spacing-header)-2rem)] max-h-[60rem] min-h-[34rem] overflow-hidden bg-ink text-paper md:grid-cols-2 lg:h-[calc(100svh-var(--spacing-header-lg)-2rem)]"
+      className="relative grid h-[calc(100svh-var(--spacing-header)-2rem)] max-h-[60rem] min-h-[34rem] overflow-hidden bg-ink text-paper md:grid-cols-2 lg:h-[calc(100svh-var(--spacing-header-lg)-var(--spacing-header-nav)-2rem)]"
     >
       {hero.images.map((image, i) => (
         <div key={image.src} className={`relative ${i > 0 ? "hidden md:block" : ""}`}>

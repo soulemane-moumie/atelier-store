@@ -40,7 +40,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         <Breadcrumbs product={product} />
         <div className="mt-4 grid gap-block lg:mt-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16 xl:gap-24">
           <Gallery product={product} />
-          <div className="lg:sticky lg:top-[calc(var(--spacing-header-lg)+1.5rem)] lg:self-start lg:pb-block">
+          <div className="lg:sticky lg:top-[calc(var(--spacing-header-lg)+var(--spacing-header-nav)+1.5rem)] lg:self-start lg:pb-block">
             <ProductInfo product={product} />
           </div>
         </div>

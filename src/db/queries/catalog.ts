@@ -111,3 +111,56 @@ export async function getProductSlugs(): Promise<string[]> {
   const rows = await db.select({ slug: products.slug }).from(products).orderBy(asc(products.slug));
   return rows.map((r) => r.slug);
 }
+
+/* ---------------------------------------------------------------------------
+   Categories (collection pages)
+   ------------------------------------------------------------------------ */
+
+export type CategorySummary = { slug: string; name: string; productCount: number };
+
+/** Every category with its number of products, alphabetically. */
+export async function getCategories(): Promise<CategorySummary[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+
+  return db
+    .select({
+      slug: categories.slug,
+      name: categories.name,
+      productCount: sql<number>`count(${products.id})::int`,
+    })
+    .from(categories)
+    .leftJoin(products, eq(products.categoryId, categories.id))
+    .groupBy(categories.id)
+    .orderBy(asc(categories.name));
+}
+
+/** Products in one category, newest first. */
+export async function getProductsByCategory(categorySlug: string): Promise<Product[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog", `category:${categorySlug}`);
+
+  const categoryId = await categoryIdBySlug(categorySlug);
+  if (categoryId === undefined) return [];
+  const rows = await db.query.products.findMany({
+    where: eq(products.categoryId, categoryId),
+    with: withCategoryAndStock(),
+    orderBy: [desc(products.createdAt), asc(products.id)],
+  });
+  return rows.map(toProduct);
+}
+
+/** Every product, newest first (the New In page). */
+export async function getAllProducts(): Promise<Product[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+
+  const rows = await db.query.products.findMany({
+    with: withCategoryAndStock(),
+    orderBy: [desc(products.createdAt), asc(products.id)],
+  });
+  return rows.map(toProduct);
+}

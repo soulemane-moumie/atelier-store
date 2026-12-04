@@ -13,13 +13,6 @@ export function SiteHeader() {
         <div className="container-site grid h-header grid-cols-[1fr_auto_1fr] items-center lg:h-header-lg">
           <div className="flex items-center">
             <MobileMenu items={navigation} />
-            <nav aria-label="Primary" className="hidden gap-8 lg:flex">
-              {navigation.map((item) => (
-                <Link key={item.href} href={item.href} className="eyebrow link-nav">
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
           </div>
 
           <Link
@@ -46,6 +39,19 @@ export function SiteHeader() {
             </Link>
           </div>
         </div>
+
+        {/* Desktop categories get their own centred row: seven links do not fit beside the wordmark */}
+        <nav aria-label="Primary" className="container-site hidden lg:block">
+          <ul className="flex h-header-nav items-center justify-center gap-8 xl:gap-10">
+            {navigation.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="eyebrow link-nav whitespace-nowrap">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
     </>
   );

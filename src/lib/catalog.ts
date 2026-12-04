@@ -45,20 +45,22 @@ export type Collection = {
   image: Image;
 };
 
+/** Main menu. Category links must match slugs in the `categories` table. */
 export const navigation = [
   { label: "New In", href: "/new-in" },
-  { label: "Women", href: "/collections/women" },
-  { label: "Men", href: "/collections/men" },
-  { label: "Bags", href: "/collections/bags" },
+  { label: "Ready-to-wear", href: "/collections/ready-to-wear" },
+  { label: "Outerwear", href: "/collections/outerwear" },
+  { label: "Knitwear", href: "/collections/knitwear" },
+  { label: "Shoes", href: "/collections/shoes" },
+  { label: "Accessories", href: "/collections/accessories" },
   { label: "Jewellery", href: "/collections/jewellery" },
-  { label: "Gifts", href: "/collections/gifts" },
 ];
 
 export const hero = {
   kicker: "Autumn–Winter 2026",
   title: "Quiet craft, made to last.",
   body: "Tailoring in brushed wool, hand-finished leather and knits spun for the cold season.",
-  primary: { label: "Discover the collection", href: "/collections/autumn-winter" },
+  primary: { label: "Discover the collection", href: "/collections/ready-to-wear" },
   secondary: { label: "Shop new arrivals", href: "/new-in" },
   images: [
     {
@@ -72,35 +74,36 @@ export const hero = {
   ] satisfies Image[],
 };
 
+/** Homepage collection tiles; each links to a category page. */
 export const collections: Collection[] = [
   {
-    slug: "women",
-    title: "Women",
-    kicker: "Ready-to-wear",
-    href: "/collections/women",
+    slug: "ready-to-wear",
+    title: "Ready-to-wear",
+    kicker: "Tailoring & separates",
+    href: "/collections/ready-to-wear",
     image: {
       src: unsplash("1539109136881-3be0616acf4b"),
       alt: "Woman in a pale blue wool coat in a cathedral square",
     },
   },
   {
-    slug: "men",
-    title: "Men",
-    kicker: "Tailoring",
-    href: "/collections/men",
+    slug: "outerwear",
+    title: "Outerwear",
+    kicker: "Coats & jackets",
+    href: "/collections/outerwear",
     image: {
-      src: unsplash("1507679799987-c73779587ccf"),
-      alt: "Man buttoning a navy suit jacket over a striped tie",
+      src: unsplash("1483985988355-763728e1935b"),
+      alt: "Woman in a burgundy wool coat and sunglasses carrying shopping bags",
     },
   },
   {
-    slug: "bags",
-    title: "Handbags",
-    kicker: "Leather goods",
-    href: "/collections/bags",
+    slug: "shoes",
+    title: "Shoes",
+    kicker: "Heels & sneakers",
+    href: "/collections/shoes",
     image: {
-      src: unsplash("1566150905458-1bf1fc113f0d"),
-      alt: "Blush leather shoulder bag on a white plinth",
+      src: unsplash("1560769629-975ec94e6a86"),
+      alt: "Pair of colour-blocked sneakers with red laces on a white plinth",
     },
   },
   {
@@ -114,7 +117,6 @@ export const collections: Collection[] = [
     },
   },
 ];
-
 
 export const campaign = {
   kicker: "The Cold Season",
@@ -130,7 +132,7 @@ export const menFeature = {
   kicker: "Men",
   title: "The soft-shouldered coat.",
   body: "Cut from double-faced camel wool and left unlined, so it falls easily over knitwear and tailoring alike.",
-  cta: { label: "Shop men's coats", href: "/collections/men" },
+  cta: { label: "Shop outerwear", href: "/collections/outerwear" },
   image: {
     src: unsplash("1552374196-1ab2a1c593e8"),
     alt: "Man seated on a stool in a camel overcoat and cream trousers",
