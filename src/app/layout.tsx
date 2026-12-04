@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Geist, Geist_Mono } from "next/font/google";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 // UI / body text: neutral grotesk.
@@ -42,11 +40,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <SiteHeader />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        {/* Each area's layout renders its own chrome and <main id="main">:
+            (store)/layout.tsx for the shop, admin/layout.tsx for admin. */}
+        {children}
       </body>
     </html>
   );
