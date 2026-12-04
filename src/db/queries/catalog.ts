@@ -152,6 +152,53 @@ export async function getProductsByCategory(categorySlug: string): Promise<Produ
   return rows.map(toProduct);
 }
 
+/* ---------------------------------------------------------------------------
+   New arrivals page
+   ------------------------------------------------------------------------ */
+
+/** Most pieces the New Arrivals page lists. */
+export const NEW_ARRIVALS_LIMIT = 24;
+
+export type ArrivalGroup = { label: string; products: Product[] };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+/** "This week", "Last week", then the month the piece arrived. */
+function arrivalLabel(createdAt: Date, now: number): string {
+  const days = (now - createdAt.getTime()) / DAY_MS;
+  if (days < 7) return "This week";
+  if (days < 14) return "Last week";
+  return monthLabel.format(createdAt);
+}
+
+/**
+ * The latest products, newest first, grouped by when they arrived. The
+ * current time is read here, inside the cache, so the page stays
+ * prerendered; labels refresh with the cache.
+ */
+export async function getArrivalGroups(): Promise<ArrivalGroup[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+
+  const rows = await db.query.products.findMany({
+    with: withCategoryAndStock(),
+    orderBy: [desc(products.createdAt), asc(products.id)],
+    limit: NEW_ARRIVALS_LIMIT,
+  });
+
+  const now = Date.now();
+  const groups: ArrivalGroup[] = [];
+  for (const row of rows) {
+    const label = arrivalLabel(row.createdAt, now);
+    const last = groups.at(-1);
+    if (last?.label === label) last.products.push(toProduct(row));
+    else groups.push({ label, products: [toProduct(row)] });
+  }
+  return groups;
+}
+
 /** Every product, newest first (the New In page). */
 export async function getAllProducts(): Promise<Product[]> {
   "use cache";
