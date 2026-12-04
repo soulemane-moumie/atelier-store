@@ -3,9 +3,9 @@
 //
 // Catalog: categories 1──< products 1──< product_stock
 //
-// Better Auth tables, when added, must be generated into a separate file
-// (src/db/auth-schema.ts) and re-exported from here — generating with
-// `--output src/db/schema.ts` would overwrite the catalog tables below.
+// Auth: Better Auth tables live in ./auth-schema (generated) and are
+// re-exported below. Never generate them into this file: that would
+// overwrite the catalog tables.
 
 import { relations, sql } from "drizzle-orm";
 import {
@@ -19,6 +19,8 @@ import {
   timestamp,
   unique,
 } from "drizzle-orm/pg-core";
+
+export * from "./auth-schema";
 
 export const productBadge = pgEnum("product_badge", ["New", "Exclusive", "Last pieces"]);
 
