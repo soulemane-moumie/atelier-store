@@ -1,58 +1,99 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { db } from "@/db";
-import { categories, products } from "@/db/schema";
+import type { SlugKind } from "@/db/queries/slugs";
 
 // Returns a real HTTP 404 for unknown product and collection slugs.
 //
 // Under Cache Components a page streams its prerendered shell (status 200)
 // before notFound() can run, so the status can only be decided here, before
 // rendering starts. Known slugs are kept in memory and refreshed at most once
-// a minute, matching the catalog's cacheLife("minutes"), so most requests
-// never touch the database.
+// a minute, so most requests never touch the database. A slug missing from
+// that copy is looked up once before answering 404, so new products work
+// immediately.
+//
+// The database must never take pages down: every lookup has a time limit,
+// a failed refresh keeps the last good copy, and with no copy at all the
+// request goes through and the page falls back to notFound().
 
 const TTL_MS = 60_000;
+const RETRY_AFTER_FAILURE_MS = 5_000;
+const LOOKUP_TIMEOUT_MS = 2_000;
 
-type KnownSlugs = { at: number; products: Set<string>; categories: Set<string> };
+type KnownSlugs = Record<SlugKind, Set<string>>;
 let known: KnownSlugs | undefined;
-let refreshing: Promise<KnownSlugs> | undefined;
+let knownAt = 0;
+let failedAt = 0;
+let refreshing: Promise<void> | undefined;
 
-async function knownSlugs(): Promise<KnownSlugs> {
-  if (known && Date.now() - known.at < TTL_MS) return known;
-  refreshing ??= Promise.all([
-    db.select({ slug: products.slug }).from(products),
-    db.select({ slug: categories.slug }).from(categories),
-  ])
-    .then(([productRows, categoryRows]) => {
-      known = {
-        at: Date.now(),
-        products: new Set(productRows.map((r) => r.slug)),
-        categories: new Set(categoryRows.map((r) => r.slug)),
-      };
-      return known;
-    })
-    .finally(() => {
-      refreshing = undefined;
-    });
-  return refreshing;
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`Slug lookup timed out after ${ms} ms`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
-export async function proxy(request: NextRequest) {
-  const [, section, rawSlug] = request.nextUrl.pathname.split("/");
-  const slug = decodeURIComponent(rawSlug ?? "");
+// Imported lazily so a misconfigured database module (e.g. DATABASE_URL
+// unset, which throws on import) is caught here instead of failing Proxy.
+const slugQueries = () => import("@/db/queries/slugs");
 
-  let slugs: KnownSlugs;
+async function knownSlugs(): Promise<KnownSlugs | undefined> {
+  const now = Date.now();
+  const fresh = known && now - knownAt < TTL_MS;
+  const backingOff = now - failedAt < RETRY_AFTER_FAILURE_MS;
+  if (!fresh && !backingOff) {
+    refreshing ??= withTimeout(
+      slugQueries().then((q) => q.getKnownSlugs()),
+      LOOKUP_TIMEOUT_MS,
+    )
+      .then((slugs) => {
+        known = slugs;
+        knownAt = Date.now();
+      })
+      .catch(() => {
+        failedAt = Date.now(); // keep the last good copy, if any
+      })
+      .finally(() => {
+        refreshing = undefined;
+      });
+    await refreshing;
+  }
+  return known;
+}
+
+async function exists(kind: SlugKind, slug: string): Promise<boolean | undefined> {
+  const slugs = await knownSlugs();
+  if (slugs?.[kind].has(slug)) return true;
+  // The database just failed to answer: don't make this request wait too.
+  if (Date.now() - failedAt < RETRY_AFTER_FAILURE_MS) return slugs ? false : undefined;
   try {
-    slugs = await knownSlugs();
+    const found = await withTimeout(
+      slugQueries().then((q) => q.slugExists(kind, slug)),
+      LOOKUP_TIMEOUT_MS,
+    );
+    if (found) slugs?.[kind].add(slug);
+    return found;
   } catch {
-    // Database unreachable: let the page render; it falls back to notFound().
-    return NextResponse.next();
+    return undefined; // unknown: the database could not answer
+  }
+}
+
+const notFound = (request: NextRequest) =>
+  // Rewrite to the built-in not-found route, which answers with status 404.
+  NextResponse.rewrite(new URL("/_not-found", request.url));
+
+export async function proxy(request: NextRequest) {
+  const [, section, rawSlug = ""] = request.nextUrl.pathname.split("/");
+
+  let slug: string;
+  try {
+    slug = decodeURIComponent(rawSlug);
+  } catch {
+    return notFound(request); // malformed percent-encoding can't be a real slug
   }
 
-  const exists = section === "products" ? slugs.products.has(slug) : slugs.categories.has(slug);
-  if (exists) return NextResponse.next();
-
-  // No route matches this path, so Next.js serves app/not-found.tsx with 404.
-  return NextResponse.rewrite(new URL("/_not-found", request.url));
+  const found = await exists(section === "products" ? "products" : "categories", slug);
+  // undefined: database unreachable, so let the page decide.
+  return found === false ? notFound(request) : NextResponse.next();
 }
 
 export const config = {

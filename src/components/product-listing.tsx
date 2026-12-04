@@ -88,10 +88,16 @@ export function ProductListing({
       ) : (
         <div className="mt-section flex flex-col items-center text-center">
           <p className="heading-ui">Nothing here yet</p>
-          <p className="mt-3 text-body text-muted">New pieces for this collection are on their way.</p>
-          <Link href="/new-in" className="btn btn-secondary mt-8">
-            Shop new arrivals
-          </Link>
+          {current === "new-in" ? (
+            <p className="mt-3 text-body text-muted">New pieces arrive every season. Please check back soon.</p>
+          ) : (
+            <>
+              <p className="mt-3 text-body text-muted">New pieces for this collection are on their way.</p>
+              <Link href="/new-in" className="btn btn-secondary mt-8">
+                Shop new arrivals
+              </Link>
+            </>
+          )}
         </div>
       )}
     </section>
