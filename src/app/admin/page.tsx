@@ -1,38 +1,25 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/dal";
-import { SignOutButton } from "./sign-out-button";
 
-export const metadata: Metadata = {
-  title: "Admin",
-  robots: { index: false },
-};
+export const metadata: Metadata = { title: "Dashboard" };
 
-export default function AdminPage() {
+export default function AdminDashboardPage() {
   return (
-    <section aria-labelledby="admin-title" className="section container-site">
-      <p className="eyebrow text-muted">Atelier admin</p>
+    <section aria-labelledby="admin-title" className="container-content px-0">
+      <p className="eyebrow text-muted">Overview</p>
       <h1 id="admin-title" className="heading-section mt-4">
         Dashboard
       </h1>
-      {/* The session is read per request, so it streams in behind a boundary. */}
-      <Suspense fallback={<p className="mt-block text-body text-muted">Checking your access…</p>}>
-        <AdminHome />
+      {/* The access check reads the session per request, so it streams in. */}
+      <Suspense fallback={<p className="mt-6 text-body text-muted">Checking your access…</p>}>
+        <Welcome />
       </Suspense>
     </section>
   );
 }
 
-async function AdminHome() {
+async function Welcome() {
   const admin = await requireAdmin();
-
-  return (
-    <div className="mt-block flex flex-col gap-6 hairline-t pt-block sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-body">
-        Signed in as <span className="font-medium">{admin.name}</span>{" "}
-        <span className="text-muted">({admin.email})</span>
-      </p>
-      <SignOutButton />
-    </div>
-  );
+  return <p className="mt-6 text-body">Welcome back, {admin.name}.</p>;
 }
