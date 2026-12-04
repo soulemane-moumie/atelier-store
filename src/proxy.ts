@@ -1,7 +1,9 @@
+import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 import type { SlugKind } from "@/db/queries/slugs";
 
-// Returns a real HTTP 404 for unknown product and collection slugs.
+// Returns a real HTTP 404 for unknown product and collection slugs, and
+// redirects signed-out visitors away from /admin (see proxy()).
 //
 // Under Cache Components a page streams its prerendered shell (status 200)
 // before notFound() can run, so the status can only be decided here, before
@@ -84,6 +86,16 @@ const notFound = (request: NextRequest) =>
 export async function proxy(request: NextRequest) {
   const [, section, rawSlug = ""] = request.nextUrl.pathname.split("/");
 
+  // Admin: an optimistic cookie check only, so signed-out visitors get a
+  // real redirect before rendering. It is not the security check: a cookie
+  // can be stale or forged, so every admin page and server action still
+  // calls requireAdmin() (src/lib/dal.ts).
+  if (section === "admin") {
+    return getSessionCookie(request)
+      ? NextResponse.next()
+      : NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+
   let slug: string;
   try {
     slug = decodeURIComponent(rawSlug);
@@ -97,5 +109,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/products/:slug", "/collections/:slug"],
+  matcher: ["/products/:slug", "/collections/:slug", "/admin", "/admin/:path*"],
 };
