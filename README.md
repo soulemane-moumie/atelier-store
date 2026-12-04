@@ -17,6 +17,7 @@ What works today:
 - **Catalog in PostgreSQL**: categories, products and per-size stock, with integrity rules enforced by the database. Pages are prerendered from cached queries (Cache Components) and refresh within about a minute of a database change.
 - **Real 404 status** for unknown product and collection addresses, checked in Proxy before the page renders.
 - **Responsive** from 390 px phones to wide desktops, with an accessible mobile menu.
+- **Admin sign-in** (`/sign-in`, `/admin`): email and password for invited admins (public sign-up is off). Create one with `npm run admin:create -- --email you@example.com --name "Your Name"`; the password is asked for and never printed. The admin area is a placeholder for now.
 
 Not built yet: search, account and bag pages (their links show the 404 page). Add to bag, wishlist, newsletter and notify-me only confirm on the page; nothing is stored.
 
@@ -40,6 +41,7 @@ cp .env.example .env.local   # set DATABASE_URL and BETTER_AUTH_SECRET
 npm run db:create            # create the database in DATABASE_URL if missing
 npm run db:migrate           # apply migrations from ./drizzle
 npm run db:seed              # load the sample catalog (development only)
+npm run admin:create -- --email you@example.com --name "Your Name"   # invite an admin
 npm run dev
 ```
 
@@ -52,7 +54,8 @@ npm run dev
 | `src/app/page.tsx` | Homepage |
 | `src/app/collections/[slug]/page.tsx`, `src/app/new-in/page.tsx` | Category pages and New arrivals |
 | `src/app/products/[slug]/page.tsx` | Product detail page |
-| `src/proxy.ts` | Returns HTTP 404 for unknown product and collection slugs |
+| `src/proxy.ts` | Returns HTTP 404 for unknown product and collection slugs; redirects signed-out visitors away from `/admin` |
+| `src/lib/auth-options.ts`, `src/lib/auth.ts`, `src/lib/dal.ts` | Better Auth setup and the `requireAdmin()` check |
 | `src/app/design-system/page.tsx` | Design-system reference page |
 | `src/components/` | Header, footer, mobile menu, product card, purchase panel, newsletter form |
 | `src/lib/catalog.ts` | Storefront types, helpers and editorial content (no database imports) |
@@ -79,7 +82,7 @@ The app should connect as a role that owns the database but is not a superuser (
 
 ## Next steps
 
-- Generate Better Auth tables into a separate file: `npx @better-auth/cli generate --output src/db/auth-schema.ts`, re-export it from `src/db/schema.ts`, then `npm run db:generate && npm run db:migrate`. Do not generate into `src/db/schema.ts`; it would overwrite the catalog tables.
+- Better Auth tables live in `src/db/auth-schema.ts`, re-exported from `src/db/schema.ts`. Regenerate it with `@better-auth/cli generate` from a config that reuses `src/lib/auth-options.ts`, then `npm run db:generate && npm run db:migrate`. Do not generate into `src/db/schema.ts`; it would overwrite the catalog tables.
 - Enable auth methods (e.g. `emailAndPassword`) in `src/lib/auth.ts`.
 
 ## License
